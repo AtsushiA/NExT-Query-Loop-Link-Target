@@ -6,7 +6,7 @@
     "build": "wp-scripts build",
     "start": "wp-scripts start",
     "lint:js": "wp-scripts lint-js",
-    "zip": "cd .. && zip -r \"NExT-Query-Loop-Link-Target/next-query-loop-link-target.zip\" \"NExT-Query-Loop-Link-Target\" -x \"*/node_modules/*\" -x \"*/src/*\" -x \"*/package.json\" -x \"*/package-lock.json\" -x \"*/.gitignore\" -x \"*.zip\"",
+    "zip": "cd .. && zip -r \"NExT-Query-Loop-Link-Target/next-query-loop-link-target.zip\" \"NExT-Query-Loop-Link-Target\" -x \"*/node_modules/*\" -x \"*/src/*\" -x \"*/package.json\" -x \"*/package-lock.json\" -x \"*/.gitignore\" -x \"*.zip\" -x \"NExT-Query-Loop-Link-Target/.git/*\" -x \"NExT-Query-Loop-Link-Target/.github/*\" -x \"NExT-Query-Loop-Link-Target/.husky/*\" -x \"NExT-Query-Loop-Link-Target/vendor/*\" -x \"NExT-Query-Loop-Link-Target/tests/*\" -x \"NExT-Query-Loop-Link-Target/bin/*\" -x \"NExT-Query-Loop-Link-Target/debug.log\" -x \"NExT-Query-Loop-Link-Target/db.sql\" -x \"NExT-Query-Loop-Link-Target/.wp-env.json\" -x \"NExT-Query-Loop-Link-Target/.wp-env.override.json\" -x \"NExT-Query-Loop-Link-Target/composer.json\" -x \"NExT-Query-Loop-Link-Target/composer.lock\" -x \"NExT-Query-Loop-Link-Target/phpcs.xml.dist\" -x \"NExT-Query-Loop-Link-Target/phpunit.xml.dist\" -x \"NExT-Query-Loop-Link-Target/playwright.config.ts\" -x \"NExT-Query-Loop-Link-Target/test-results/*\" -x \"NExT-Query-Loop-Link-Target/playwright-report/*\" -x \"NExT-Query-Loop-Link-Target/blob-report/*\"",
     "build:zip": "npm run build && npm run zip",
     "test:e2e": "npx playwright test",
     "test:e2e:ui": "npx playwright test --ui",
