@@ -8,7 +8,7 @@
  * License:     GPL-2.0-or-later
  * Text Domain: nqllt
  * Domain Path: /languages
- * Requires at least: 6.1
+ * Requires at least: 6.2
  * Requires PHP:      7.4
  *
  * @package NExT_Query_Loop_Link_Target
@@ -51,7 +51,11 @@ add_action( 'enqueue_block_editor_assets', 'nqllt_enqueue_editor_scripts' );
 /**
  * クエリーループブロックのレンダリング時に、
  * nqlltOpenInNewTab 属性が true の場合、すべてのリンクに
- * target="_blank" rel="noopener noreferrer" を付与する。
+ * target="_blank" を付与し、rel 属性がなければ rel="noopener noreferrer" を付与する。
+ *
+ * 属性の書き換えは WP_HTML_Tag_Processor で行う。正規表現で HTML を書き換えると、
+ * 属性値の中にある文字列を属性と誤認して引用符の対応を崩し、投稿者が書いた
+ * 属性値の中身を新しい属性（onmouseover など）に変えてしまうことがあるため。
  *
  * @param string   $block_content レンダリング済み HTML.
  * @param array    $block         ブロックデータ.
@@ -63,36 +67,22 @@ function nqllt_render_query_block( $block_content, $block, $instance ) { // phpc
 		return $block_content;
 	}
 
-	$block_content = preg_replace_callback(
-		'/<a\b([^>]*)>/i',
-		static function ( $matches ) {
-			$attrs = $matches[1];
+	if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		return $block_content;
+	}
 
-			// すでに target 属性がある場合は値を _blank に置換する.
-			// （core/post-title などが target="_self" を付与するため上書きが必要）.
-			if ( preg_match( '/\btarget\s*=/i', $attrs ) ) {
-				$attrs = preg_replace(
-					'/\btarget\s*=\s*(?:"[^"]*"|\'[^\']*\'|\S+)/i',
-					'target="_blank"',
-					$attrs
-				);
-				// rel がない場合は noopener noreferrer を追加する（reverse tabnabbing 対策）.
-				if ( ! preg_match( '/\brel\s*=/i', $attrs ) ) {
-					$attrs .= ' rel="noopener noreferrer"';
-				}
-				return '<a' . $attrs . '>';
-			}
+	$processor = new WP_HTML_Tag_Processor( $block_content );
 
-			// rel 属性がない場合は noopener noreferrer を追加する.
-			if ( ! preg_match( '/\brel\s*=/i', $attrs ) ) {
-				return '<a' . $attrs . ' target="_blank" rel="noopener noreferrer">';
-			}
+	while ( $processor->next_tag( 'A' ) ) {
+		// 既存の target 属性（core/post-title の target="_self" など）も _blank に置換する.
+		$processor->set_attribute( 'target', '_blank' );
 
-			return '<a' . $attrs . ' target="_blank">';
-		},
-		$block_content
-	);
+		// rel がない場合は noopener noreferrer を追加する（reverse tabnabbing 対策）.
+		if ( null === $processor->get_attribute( 'rel' ) ) {
+			$processor->set_attribute( 'rel', 'noopener noreferrer' );
+		}
+	}
 
-	return $block_content;
+	return $processor->get_updated_html();
 }
 add_filter( 'render_block_core/query', 'nqllt_render_query_block', 10, 3 );
