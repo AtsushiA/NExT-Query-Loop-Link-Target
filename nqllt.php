@@ -2,7 +2,7 @@
 /**
  * Plugin Name: NExT Query Loop Link Target
  * Description: クエリーループブロックにリンクを target="_blank" で開くコントロールを追加します。
- * Version:     1.0.1
+ * Version:     1.0.2
  * Author:      NExT-Season
  * Author URI: https://next-season.net
  * License:     GPL-2.0-or-later
