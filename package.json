@@ -1,6 +1,6 @@
 {
   "name": "next-query-loop-link-target",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Extends the Query Loop block with a link target control.",
   "scripts": {
     "build": "wp-scripts build",
